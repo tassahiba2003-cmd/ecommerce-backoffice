@@ -22,26 +22,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // On désactive la protection CSRF car on utilise des jetons JWT
             .csrf(csrf -> csrf.disable())
-            
-            // On indique qu'on ne garde pas de session en mémoire (API REST)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            
-            // Configuration des autorisations selon ton cahier des charges
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/").permitAll() // La racine publique
-                .requestMatchers("/api/auth/**").permitAll() // Inscription et connexion publiques
-                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll() // Lecture des produits publique
+                .requestMatchers("/").permitAll() 
+                .requestMatchers("/api/auth/**").permitAll() 
+                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll() 
                 
-                .requestMatchers("/api/admin/**").hasAuthority("ADMIN") // Accès réservé aux Admins
+                // 1. NOUVEAU : On autorise l'accès à la console H2 publiquement
+                .requestMatchers("/h2-console/**").permitAll() 
                 
-                .requestMatchers("/api/user/**", "/api/orders/**").authenticated() // Utilisateurs connectés
-                
+                .requestMatchers("/api/admin/**").hasAuthority("ADMIN") 
+                .requestMatchers("/api/user/**", "/api/orders/**").authenticated() 
                 .anyRequest().authenticated()
             )
             
-            // On ajoute notre filtre JWT avant le filtre classique de Spring Security
+            
+            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

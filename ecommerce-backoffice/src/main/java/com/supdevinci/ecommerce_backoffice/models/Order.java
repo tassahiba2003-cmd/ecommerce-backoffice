@@ -19,7 +19,7 @@ public class Order {
     private LocalDateTime orderDate = LocalDateTime.now();
     private double totalAmount;
     
-    private String status = "PENDING"; // PENDING, PROCESSING, SHIPPED, DELIVERED
+    private String status = "PENDING"; 
     
     @ManyToOne
     private Product produit;

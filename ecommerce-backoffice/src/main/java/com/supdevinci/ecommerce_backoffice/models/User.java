@@ -16,7 +16,7 @@ public class User {
     private String username;
     private String email;
     private String password;
-    private String roles; // On stockera "USER" ou "ADMIN"
+    private String roles; 
     private boolean enabled = true;
     private LocalDateTime createdAt = LocalDateTime.now();
 }
